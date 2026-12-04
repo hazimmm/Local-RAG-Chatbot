@@ -14,3 +14,4 @@ python-multipart
 streamlit
 openpyxl
 fpdf2
+pytest

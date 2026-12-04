@@ -1,47 +1,133 @@
 # Local RAG Chatbot
 
-A fully local Retrieval-Augmented Generation (RAG) chatbot with an **admin portal** (upload documents) and a **user portal** (ChatGPT-style chat). No paid APIs: LLM and embeddings run locally through Ollama.
+A fully local Retrieval-Augmented Generation (RAG) chatbot with an **admin portal** (upload documents) and a **user portal** (ChatGPT-style chat). No paid APIs: the LLM and embeddings run locally through Ollama, on CPU.
 
-Built as a learning project to understand RAG end to end: ingest, chunk, embed, retrieve, generate, evaluate.
+Built as a learning project to understand RAG end to end: ingest, chunk, embed, retrieve, generate, **and measure whether it works**. The evaluation is the part this README spends the most time on.
 
-## Architecture
+## How it works
 
+```mermaid
+flowchart LR
+  subgraph Ingest
+    A["Admin portal (Streamlit)"] -->|upload| B["FastAPI"]
+    B --> C["markitdown: file to Markdown"]
+    C --> D["Heading-aware chunker"]
+    D --> E[("ChromaDB vectors")]
+  end
+  subgraph Query
+    U["User portal (Streamlit)"] -->|question| Q["FastAPI /chat"]
+    Q --> R["Rewrite follow-ups"]
+    R --> V["Vector search"]
+    R --> L["BM25 keyword search"]
+    V --> F["RRF fusion, BM25 gated"]
+    L --> F
+    F --> X["Cross-encoder reranker: top 20 to top 4"]
+    X --> G["llama3.2:3b answers with citations"]
+    G -->|tokens over SSE| U
+  end
 ```
-Admin (Streamlit) ──HTTP──┐
-                          ├──> FastAPI ──> Markdown KB (data/kb/*.md)
-User  (Streamlit) ──HTTP/SSE┘      │──> ChromaDB (vectors)
-                                   │──> SQLite (users, docs, chat history)
-                                   └──> Ollama (embeddings + LLM)
-```
 
-- Browser to Streamlit uses Streamlit's internal websocket.
-- Streamlit to FastAPI is plain HTTP (REST), with JWT auth.
-- Chat answers stream token by token over Server-Sent Events (SSE).
-
-## Stack
+- Uploaded files become Markdown, which is split at headings into chunks of about 500 tokens (50 overlap) that keep their heading path.
+- Search is **hybrid**: nomic-embed-text vectors in ChromaDB plus a from-scratch BM25 over the same chunks, fused with weighted Reciprocal Rank Fusion. BM25 is ignored for a query when its best score is below 4.0 (no rare-term match, so it is mostly noise).
+- The top 20 candidates are re-scored by a small cross-encoder (MiniLM-L-6, 80 MB, CPU) and the best 4 go to the LLM.
+- Follow-up questions ("and for sick leave?") are rewritten using earlier user questions. Candidates from the original and the rewritten question are pooled and reranked against the original.
+- Answers stream token by token over Server-Sent Events. Users, documents and chat history live in SQLite. Auth is JWT with admin and user roles.
 
 | Layer | Choice |
 |---|---|
 | LLM | Ollama, `llama3.2:3b` (CPU) |
 | Embeddings | Ollama, `nomic-embed-text` |
 | Vector DB | ChromaDB (persistent) |
+| Keyword search | BM25, written from scratch (`app/rag/bm25.py`) |
+| Reranker | `Xenova/ms-marco-MiniLM-L-6-v2` via fastembed (onnxruntime) |
 | App DB | SQLite via SQLAlchemy |
 | Backend | FastAPI |
 | UI | Streamlit (admin and user apps) |
 | Doc to Markdown | `markitdown` |
-| Auth | JWT, admin and user roles |
 
-## Project structure (planned)
+## Results
+
+Everything below was measured on a small fictional corpus ("Acme Bank": 10 documents in docx, pdf, xlsx and md, 50 chunks). Three of the documents are **distractors**: similar topics (insurance FAQ, procurement policy, facilities guide) meant to confuse retrieval. Reproduction commands are further down.
+
+### Retrieval
+
+Is the right chunk in the top results? Two question sets: a **main golden set** (30 answerable questions: paraphrases, tables, negation, cross-document, PDF, and others) and a **lexical set** (14 questions built around exact identifiers, numbers and rare words, which is where keyword search should shine).
+
+Main golden set (n = 30):
+
+| Retrieval | hit@1 | hit@3 | hit@5 | MRR |
+|---|---|---|---|---|
+| Vector only | 0.93 | 0.97 | 1.00 | 0.958 |
+| BM25 only | 0.57 | 0.67 | 0.90 | 0.668 |
+| Hybrid (RRF + gate) | 0.93 | 0.97 | 1.00 | 0.958 |
+| **Hybrid + reranker (current)** | 0.90 | **1.00** | 1.00 | 0.944 |
+
+Lexical set (n = 14):
+
+| Retrieval | hit@1 | hit@3 | hit@5 | MRR |
+|---|---|---|---|---|
+| Vector only | 0.71 | 0.79 | 0.93 | 0.782 |
+| BM25 only | 0.93 | 1.00 | 1.00 | 0.964 |
+| Hybrid (RRF + gate) | 0.79 | 1.00 | 1.00 | 0.869 |
+| **Hybrid + reranker (current)** | **1.00** | 1.00 | 1.00 | **1.000** |
+
+What the numbers say:
+- **Neither method wins alone.** BM25 is the best single method on identifier questions (0.96 MRR) and the worst on paraphrases (0.67), because "ill for a week" shares no words with "sick leave". Vector search is the reverse.
+- **Plain fusion made things worse at first.** Equal-weight RRF dropped main-set MRR from 0.958 to 0.855, since a noisy BM25 ranking pushed good vector results down. Two fixes recovered it: dropping stopwords and headings from BM25's text, and the confidence gate (BM25 only votes when it has a strong keyword match).
+- **The reranker fixes the remaining identifier misses** (such as "What is extension 4200 for?") and lifts hit@3 on the main set to 1.00. It costs about 0.5 s per query on CPU; the 12-layer and bge-base rerankers were no more accurate and roughly 2 and 10 times slower.
+- It is a small trade: hit@1 on the main set slipped from 0.93 to 0.90 (two fee-table questions moved from rank 1 to rank 2, both still in the top 4 that the LLM sees).
+
+### Generation
+
+The retrieved chunks go to a 3B model on 36 questions (30 answerable, 6 unanswerable). One run per row.
+
+| Retrieval used | Correct (of 30) | False refusals | Correct refusals (of 6) | Numbers grounded | Quotes verified |
+|---|---|---|---|---|---|
+| Vector only | 27 | 0 | 5 | 30/31 | 25/31 |
+| Hybrid | 28 | 0 | 5 | 30/31 | 27/31 |
+| Hybrid + reranker | 27 | 0 | 5 | 29/31 | 27/31 |
+
+"Correct" means the answer was not a refusal and contains the expected key facts. "Numbers grounded" means every number in the answer appears in the retrieved context or the question. "Quotes verified" means each claim can be backed by a sentence copied word for word from the context.
+
+**Read this table as: no measurable change in answers.** Differences of one question are within the run-to-run noise of a 3B model on 30 questions. The retrieval gains above are real; whether they reach the answer depends on the generator, which is the bottleneck here.
+
+### How faithfulness was measured
+
+Asking the same 3B model whether an answer is faithful did not work. I hand-labeled the 31 non-refused answers and compared automated checks against my labels:
+
+| Check | Agrees with hand labels | Caught unfaithful | False alarms |
+|---|---|---|---|
+| 3B LLM as judge | 39% (12/31) | 2/2 | 19/29 |
+| Number grounding (code) | **97% (30/31)** | 1/2 | 0/29 |
+| Quote verification (LLM + string match) | 74% (23/31) | 0/2 | 6/29 |
+
+The LLM judge says almost everything is unfaithful, so its 10/31 faithful score in the raw results files is not meaningful and is kept only for the record. Number grounding is the most trustworthy check. Only 2 of the 31 labeled answers were truly unfaithful, so the "caught" columns are weak evidence.
+
+## Known limits
+
+- **The 3B model is the bottleneck.** Two golden questions still fail with the right chunk retrieved. A range lookup in a table ("who signs off on 1,500 dollars?", rows "201 to 2,000 / Over 2,000") gets answered with the wrong row. A question with no answer in the documents gets a hedge instead of the exact refusal sentence, so the strict refusal metric marks it wrong. A bigger model is the real fix, but there is no GPU here.
+- **Tried and reverted:** rewriting table rows as sentences at ingestion. It fixed the range lookup but made the model refuse a simple fee question, and subject-first variants just moved the problem. No net gain, so it is not in the code.
+- **PDFs have no headings.** markitdown outputs PDFs as plain text, so their chunks have an empty heading path (pinned down in `tests/test_conversion.py`).
+- **Small evaluation sets, no held-out data.** 30 + 14 questions, and settings such as the BM25 gate threshold (4.0), BM25 weight (0.5) and reranker choice were picked by looking at these same questions. Treat the direction of the results as solid and the decimals as rough. The gate threshold depends on corpus size, so re-run `eval/sweep_hybrid.py` if the corpus grows a lot.
+- **Metadata filters** (restrict a search to one document) are not implemented.
+- **Security:** `JWT_SECRET` defaults to a placeholder for local development. Set a real value of at least 32 bytes in the environment before any shared deployment.
+
+## Project structure
 
 ```
 app/
   config.py, db.py, models.py, auth.py
-  ingestion/   to_markdown.py, md_chunker.py, pipeline.py
-  rag/         embeddings.py, vectorstore.py, retriever.py, prompt.py, generator.py
-  api/         main.py, routes_admin.py, routes_chat.py
-frontend/      admin_app.py, user_app.py
-eval/          qa_set.json, run_eval.py
-tests/
+  ingestion/   to_markdown.py, md_chunker.py
+  rag/         embeddings.py, vectorstore.py, bm25.py, hybrid.py, reranker.py,
+               retriever.py, rewrite.py, prompt.py, generator.py
+  api/         main.py, routes_auth.py, routes_admin.py, routes_chat.py
+frontend/      admin_app.py, chat_app.py, api_client.py, styles.py
+eval/          golden sets, run_eval.py, run_gen_eval.py, faithfulness.py,
+               sweep_hybrid.py, rerank_experiment.py, results/
+experiments/   embedding demos, rewrite eval, sample corpus generators
+scripts/       create_user.py, ingest_dir.py, reindex_all.py
+samples/       fictional test corpus and distractors
+tests/         chunker, auth, conversion, API (fake LLM), retrieval regression
 ```
 
 ## Setup
@@ -51,62 +137,58 @@ Requires Python 3.12 and [Ollama](https://ollama.com).
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt   # added as phases progress
+pip install -r requirements.txt
 
 ollama pull llama3.2:3b
 ollama pull nomic-embed-text
 ```
 
-## Phases
+The first run also downloads a tokenizer and the 80 MB reranker from Hugging Face.
 
-Status: `[ ]` todo, `[x]` done.
+## Run
 
-### Phase 0: Environment
-- [x] Virtual environment
-- [ ] Ollama installed, models pulled
-- [ ] Git repo and GitHub remote
+```powershell
+python -m scripts.create_user admin admin        # asks for a password
+uvicorn app.api.main:app --port 8000             # backend
+streamlit run frontend/admin_app.py              # admin portal: upload documents
+streamlit run frontend/chat_app.py               # user portal: chat
+```
 
-### Phase 1: Ingestion
-Any uploaded file becomes Markdown, and the Markdown KB is what gets embedded.
-- [ ] Call the embedding model by hand, inspect vectors, compute cosine similarity
-- [ ] Convert files (pdf, docx, pptx, xlsx, html, txt) to `.md` with markitdown
-- [ ] Heading-aware chunker (about 500 tokens, 50 overlap, heading path as metadata)
-- [ ] Embed chunks and store in ChromaDB with doc id metadata
+To load a folder of documents without the portal: `python -m scripts.ingest_dir samples/corpus`. After changing the chunker, rebuild the index with `python -m scripts.reindex_all`. The frontends find the backend through the `API_URL` environment variable (default `http://localhost:8000`).
 
-### Phase 2: Retrieval and generation (CLI)
-- [ ] Top-k similarity search
-- [ ] Prompt template: answer only from context, otherwise say "I don't know"
-- [ ] Generate with Ollama and show source citations
+## Tests and evaluation
 
-### Phase 3: Backend API
-- [ ] SQLAlchemy models: User, Document, ChatSession, Message
-- [ ] JWT auth with admin and user roles
-- [ ] Admin endpoints: upload, list, delete (also removes vectors), reindex
-- [ ] Fake-token SSE endpoint first, then real streaming chat from Ollama
-- [ ] Persist chat history
+```powershell
+python -m pytest tests -v                        # 51 tests, about 40 s (retrieval test needs Ollama running)
+python -m eval.run_eval --mode rerank            # retrieval metrics (modes: vector, bm25, hybrid, rerank)
+python -m eval.run_eval --qa eval/qa_lexical.json --mode rerank
+python -m eval.run_gen_eval --out eval/results/gen_new.json   # generation eval (slow on CPU)
+python -m eval.rejudge eval/results/gen_new.json eval/results/gen_new_regraded.json
+python -m eval.judge_agreement eval/results/gen_new_regraded.json faithful_numbers
+python -m eval.sweep_hybrid                      # BM25 weight and gate sweep
+python -m eval.rerank_experiment                 # compare rerankers
+```
 
-### Phase 4: Frontends
-- [ ] Admin portal: login, upload, document list and status, delete, reindex
-- [ ] User portal: login, ChatGPT-style chat with token streaming, source expander, session list
+- Unit and API tests use a temporary database and fakes for Ollama and Chroma, so they never touch your data. The retrieval regression test is the exception: it runs the real pipeline against the real index and fails if hit@3, hit@5 or MRR drop below set floors on either question set.
+- The API tests cover login and roles, upload (including duplicates, replacement and failed conversions), delete, and streamed chat with saved history, follow-up rewriting and per-user session privacy.
 
-### Phase 5: Retrieval improvements
-- [ ] Conversation-aware query rewriting
-- [ ] Hybrid search (BM25 + vector) and reranking
+## Status
+
+- [x] Ingestion: markitdown conversion, heading-aware chunker, ChromaDB indexing
+- [x] Retrieval and generation with citations
+- [x] FastAPI backend: JWT auth, admin upload/list/delete with duplicate handling, SSE chat, saved history
+- [x] Streamlit admin portal and user chat portal
+- [x] Conversation-aware query rewriting
+- [x] Hybrid search (BM25 + vector) and cross-encoder reranking
+- [x] Evaluation: golden sets, retrieval metrics, generation metrics, hand-labeled faithfulness, regression test
+- [x] Tests and results write-up
 - [ ] Metadata filters
-
-### Phase 6: Evaluation
-Retrieval and generation are evaluated separately.
-- [ ] Golden set of 30 to 50 questions (about 5 unanswerable) in `eval/qa_set.json`
-- [ ] Retrieval metrics: hit-rate@k, MRR, recall@k for k = 1, 3, 5
-- [ ] Generation metrics: faithfulness, answer correctness, refusal accuracy (local LLM judge, spot-checked by hand)
-- [ ] Experiments, one variable at a time: chunk size, overlap, top-k, vector vs hybrid, reranker, model size
-- [ ] Regression test that fails if hit-rate@5 drops below a threshold
-
-### Phase 7: Polish
-- [ ] Tests (chunker, conversion, auth, API with mocked LLM)
+- [ ] One-variable experiments on chunk size, overlap, top-k and model size
+- [ ] Portal screenshots
 - [ ] Docker / compose (optional)
-- [ ] Architecture diagram, screenshots, results table
 
 ## Possible extensions
-- WebSocket chat (cancel generation mid-stream)
-- Larger or cloud models for comparison in evaluation
+
+- A larger generator model (the clearest way to improve answers)
+- WebSocket chat with cancel-mid-stream
+- A held-out question set to check that tuned settings generalize

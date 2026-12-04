@@ -15,3 +15,4 @@ streamlit
 openpyxl
 fpdf2
 pytest
+fastembed

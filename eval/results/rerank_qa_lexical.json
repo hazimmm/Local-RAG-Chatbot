@@ -1,0 +1,224 @@
+{
+  "overall": {
+    "n": 14,
+    "hit@1": 1.0,
+    "recall@1": 0.9642857142857143,
+    "hit@3": 1.0,
+    "recall@3": 1.0,
+    "hit@5": 1.0,
+    "recall@5": 1.0,
+    "mrr": 1.0
+  },
+  "rows": [
+    {
+      "id": "l01",
+      "type": "identifier",
+      "question": "Who do I contact on extension 4500?",
+      "rank": 1,
+      "top_dist": 0.36701756715774536,
+      "got": [
+        "facilities_guide.docx | Emergency Contacts",
+        "onboarding_guide.pdf | ",
+        "it_security_policy.docx | Passwords and Authentication"
+      ],
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0
+    },
+    {
+      "id": "l02",
+      "type": "identifier",
+      "question": "What is extension 4200 for?",
+      "rank": 1,
+      "top_dist": 0.5114561319351196,
+      "got": [
+        "onboarding_guide.pdf | ",
+        "facilities_guide.docx | Emergency Contacts",
+        "it_security_policy.docx | Passwords and Authentication"
+      ],
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0
+    },
+    {
+      "id": "l03",
+      "type": "identifier",
+      "question": "Who answers 0800 555 0142?",
+      "rank": 1,
+      "top_dist": 0.4640640616416931,
+      "got": [
+        "insurance_faq.md | What should I do if my insurance card is lost?",
+        "customer_faq.md | What should I do if my card is lost or stolen?",
+        "onboarding_guide.pdf | "
+      ],
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0
+    },
+    {
+      "id": "l04",
+      "type": "identifier",
+      "question": "What is the 0800 555 0199 number for?",
+      "rank": 1,
+      "top_dist": 0.43685877323150635,
+      "got": [
+        "customer_faq.md | What should I do if my card is lost or stolen?",
+        "insurance_faq.md | What should I do if my insurance card is lost?",
+        "it_security_policy.docx | Passwords and Authentication"
+      ],
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0
+    },
+    {
+      "id": "l05",
+      "type": "identifier",
+      "question": "Which service desk extension is 4100?",
+      "rank": 1,
+      "top_dist": 0.5022968053817749,
+      "got": [
+        "it_security_policy.docx | Passwords and Authentication",
+        "onboarding_guide.pdf | ",
+        "facilities_guide.docx | Emergency Contacts"
+      ],
+      "recall@1": 0.5,
+      "recall@3": 1.0,
+      "recall@5": 1.0
+    },
+    {
+      "id": "l06",
+      "type": "number",
+      "question": "What is the 0.58 figure used for?",
+      "rank": 1,
+      "top_dist": 0.4627969264984131,
+      "got": [
+        "expense_policy.docx | Mileage",
+        "it_security_policy.docx | Passwords and Authentication",
+        "customer_faq.md | What are the daily withdrawal limits?"
+      ],
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0
+    },
+    {
+      "id": "l07",
+      "type": "number",
+      "question": "What costs 25 dollars as a late payment charge?",
+      "rank": 1,
+      "top_dist": 0.32915711402893066,
+      "got": [
+        "fee_schedule.xlsx | Service charges",
+        "hr_leave_and_benefits.docx | Health Benefits",
+        "insurance_faq.md | What is the premium for travel insurance?"
+      ],
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0
+    },
+    {
+      "id": "l08",
+      "type": "number",
+      "question": "What is limited to 1,000 dollars per day?",
+      "rank": 1,
+      "top_dist": 0.2912823557853699,
+      "got": [
+        "customer_faq.md | What are the daily withdrawal limits?",
+        "customer_faq.md | What are the transfer limits?",
+        "expense_policy.docx | Meals"
+      ],
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0
+    },
+    {
+      "id": "l09",
+      "type": "number",
+      "question": "Who signs off purchase orders over 5,000 dollars?",
+      "rank": 1,
+      "top_dist": 0.3177919387817383,
+      "got": [
+        "procurement_policy.docx | Purchase Order Approval Limits",
+        "expense_policy.docx | Approval Limits",
+        "customer_faq.md | What are the transfer limits?"
+      ],
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0
+    },
+    {
+      "id": "l10",
+      "type": "acronym",
+      "question": "What is MFA mandatory for?",
+      "rank": 1,
+      "top_dist": 0.356048047542572,
+      "got": [
+        "it_security_policy.docx | Passwords and Authentication",
+        "onboarding_guide.pdf | ",
+        "hr_leave_and_benefits.docx | Sick Leave"
+      ],
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0
+    },
+    {
+      "id": "l11",
+      "type": "rare-word",
+      "question": "What is the Report Phish button?",
+      "rank": 1,
+      "top_dist": 0.28937089443206787,
+      "got": [
+        "it_security_policy.docx | Phishing and Incident Reporting",
+        "it_security_policy.docx | Devices",
+        "it_security_policy.docx | Passwords and Authentication"
+      ],
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0
+    },
+    {
+      "id": "l12",
+      "type": "rare-word",
+      "question": "Where is Reset Credentials?",
+      "rank": 1,
+      "top_dist": 0.32909929752349854,
+      "got": [
+        "handbook.docx | Password Policy",
+        "it_security_policy.docx | Passwords and Authentication",
+        "onboarding_guide.pdf | "
+      ],
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0
+    },
+    {
+      "id": "l13",
+      "type": "rare-word",
+      "question": "How many free ATM withdrawals does Basic Current include?",
+      "rank": 1,
+      "top_dist": 0.20413124561309814,
+      "got": [
+        "fee_schedule.xlsx | Account fees",
+        "customer_faq.md | What are the daily withdrawal limits?",
+        "customer_faq.md | What are the transfer limits?"
+      ],
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0
+    },
+    {
+      "id": "l14",
+      "type": "identifier",
+      "question": "What is extension 4400 used for?",
+      "rank": 1,
+      "top_dist": 0.4241136312484741,
+      "got": [
+        "facilities_guide.docx | Emergency Contacts",
+        "it_security_policy.docx | Passwords and Authentication",
+        "onboarding_guide.pdf | "
+      ],
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0
+    }
+  ]
+}

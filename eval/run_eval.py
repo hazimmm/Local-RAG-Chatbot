@@ -8,6 +8,7 @@ from app.db import SessionLocal
 from app.models import Document
 from app.rag.bm25 import bm25_search
 from app.rag.hybrid import hybrid_search
+from app.rag.retriever import retrieve
 from app.rag.vectorstore import search
 
 KS = (1, 3, 5)
@@ -61,10 +62,11 @@ def main() -> None:
     parser.add_argument("--out", default=None, help="save JSON results here")
     parser.add_argument("--qa", default="eval/qa_set.json",
                         help="question file (default: the main golden set)")
-    parser.add_argument("--mode", choices=["vector", "bm25", "hybrid"], default="vector")
+    parser.add_argument("--mode", choices=["vector", "bm25", "hybrid", "rerank"], default="vector")
     args = parser.parse_args()
     search_fn = {"vector": search, "bm25": bm25_search,
-                 "hybrid": hybrid_search}[args.mode]
+                 "hybrid": hybrid_search,
+                 "rerank": lambda q, k: retrieve(q, None, k)}[args.mode]
 
     names = load_doc_names()
     qa = json.loads(Path(args.qa).read_text(encoding="utf-8"))

@@ -1,12 +1,13 @@
 """Re-grade saved answers with the automated checks (no regeneration)."""
 import json
+import sys
 from pathlib import Path
 
 from app.rag.retriever import retrieve
 from eval.faithfulness import check_numbers, check_quotes
 
-SRC = Path("eval/results/gen_baseline.json")
-OUT = Path("eval/results/gen_regraded.json")
+SRC = Path(sys.argv[1] if len(sys.argv) > 1 else "eval/results/gen_baseline.json")
+OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "eval/results/gen_regraded.json")
 
 data = json.loads(SRC.read_text(encoding="utf-8"))
 for row in data["rows"]:

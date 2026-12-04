@@ -6,6 +6,8 @@ from pathlib import Path
 
 from app.db import SessionLocal
 from app.models import Document
+from app.rag.bm25 import bm25_search
+from app.rag.hybrid import hybrid_search
 from app.rag.vectorstore import search
 
 KS = (1, 3, 5)
@@ -59,21 +61,24 @@ def main() -> None:
     parser.add_argument("--out", default=None, help="save JSON results here")
     parser.add_argument("--qa", default="eval/qa_set.json",
                         help="question file (default: the main golden set)")
+    parser.add_argument("--mode", choices=["vector", "bm25", "hybrid"], default="vector")
     args = parser.parse_args()
+    search_fn = {"vector": search, "bm25": bm25_search,
+                 "hybrid": hybrid_search}[args.mode]
 
     names = load_doc_names()
     qa = json.loads(Path(args.qa).read_text(encoding="utf-8"))
     rows, unanswerable_dist = [], []
     for item in qa:
-        results = search(item["question"], k=args.k)
+        results = search_fn(item["question"], k=args.k)
         if not item["answerable"]:
-            unanswerable_dist.append(results[0]["distance"])
+            unanswerable_dist.append(results[0].get("distance", 0.0))
             continue
         rows.append({
             "id": item["id"], "type": item["type"],
             "question": item["question"],
             "rank": first_relevant_rank(results, item["relevant"], names),
-            "top_dist": results[0]["distance"],
+            "top_dist": results[0].get("distance", 0.0),
             "got": [f"{names.get(r['doc_id'], '?')} | {r['heading'].split(' > ')[-1]}"
                     for r in results[:3]],
             **{f"recall@{k}": recall_at_k(results, item["relevant"], names, k)

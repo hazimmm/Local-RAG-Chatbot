@@ -1,4 +1,7 @@
-"""Re-grade saved answers with the automated checks (no regeneration)."""
+"""Re-grade saved answers with the automated checks (no regeneration).
+
+Usage: python -m eval.rejudge [src] [out] [k]   (k must match the generation run)
+"""
 import json
 import sys
 from pathlib import Path
@@ -8,12 +11,13 @@ from eval.faithfulness import check_numbers, check_quotes
 
 SRC = Path(sys.argv[1] if len(sys.argv) > 1 else "eval/results/gen_baseline.json")
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else "eval/results/gen_regraded.json")
+K = int(sys.argv[3]) if len(sys.argv) > 3 else 4
 
 data = json.loads(SRC.read_text(encoding="utf-8"))
 for row in data["rows"]:
     if row["refused"]:
         continue
-    results = retrieve(row["question"], None, 4)
+    results = retrieve(row["question"], None, K)
     context = "\n\n".join(r["text"] for r in results)
     ok_n, missing = check_numbers(row["answer"], context, row["question"])
     ok_q, bad = check_quotes(row["answer"], context)

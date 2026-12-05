@@ -1,0 +1,703 @@
+{
+  "summary": {
+    "answerable_n": 30,
+    "correct (not refused + key facts)": 27,
+    "false_refusals": 1,
+    "unanswerable_n": 6,
+    "correct_refusals": 5,
+    "faithful_of_non_refused": "8/30"
+  },
+  "rows": [
+    {
+      "id": "q001",
+      "type": "paraphrase",
+      "answerable": true,
+      "question": "If I'm ill for a week, when does the company want a doctor's note?",
+      "answer": "If you're ill for a week, the company wants a doctor's note when your sick leave lasts more than 3 consecutive days. [1]",
+      "refused": false,
+      "retrieved": [
+        "Sick Leave",
+        "Leave Policy"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q002",
+      "type": "paraphrase",
+      "answerable": true,
+      "question": "What's the most I can spend on a room per night when travelling to a big city?",
+      "answer": "According to the Acme Bank Travel and Expense Policy, hotel stays in major cities are capped at $180 per night.",
+      "refused": false,
+      "retrieved": [
+        "Flights and Hotels",
+        "Supplier Travel"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q003",
+      "type": "table",
+      "answerable": true,
+      "question": "Who needs to sign off on a 1,500 dollar expense?",
+      "answer": "According to the Acme Bank Travel and Expense Policy, a claim over 1,000 dollars is reviewed by a senior assessor, but the initial approval is not specified. However, since the expense is over 1,000 dollars, it is likely that the Finance director would need to sign off on it, as per the policy's approval limits [1].",
+      "refused": false,
+      "retrieved": [
+        "Approval Limits",
+        "How do I make a claim?"
+      ],
+      "facts_ok": false,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": false,
+      "quotes_unverified": [
+        "The initial approval is not specified",
+        "It is likely that the Finance director would need to sign off on it",
+        "as per the policy's approval limits"
+      ]
+    },
+    {
+      "id": "q004",
+      "type": "boundary",
+      "answerable": true,
+      "question": "Who approves spending of exactly 2,000 dollars?",
+      "answer": "According to the context, the Department head approves spending of amounts between 201 to 2,000 dollars.",
+      "refused": false,
+      "retrieved": [
+        "Approval Limits",
+        "Purchase Order Approval Limits"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q005",
+      "type": "table",
+      "answerable": true,
+      "question": "How many free ATM withdrawals come with the Plus Current account?",
+      "answer": "The Plus Current account comes with 10 free ATM withdrawals.",
+      "refused": false,
+      "retrieved": [
+        "Account fees",
+        "What are the daily withdrawal limits?"
+      ],
+      "facts_ok": true,
+      "faithful": true,
+      "verdict": "SUPPORTED",
+      "faithful_llm3b": true,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": false,
+      "quotes_unverified": [
+        "The Plus Current account comes with 10 free ATM withdrawals."
+      ]
+    },
+    {
+      "id": "q006",
+      "type": "table",
+      "answerable": true,
+      "question": "Which account has no monthly fee but needs at least 100 dollars kept in it?",
+      "answer": "The Everyday Saver account has no monthly fee and requires a minimum balance of 100 dollars.",
+      "refused": false,
+      "retrieved": [
+        "How do I open a savings account?",
+        "Account fees"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": false,
+      "quotes_unverified": [
+        "requires a minimum balance of 100 dollars"
+      ]
+    },
+    {
+      "id": "q007",
+      "type": "numeric",
+      "answerable": true,
+      "question": "How much does it cost to get a new cheque book?",
+      "answer": "According to the provided context, the fee for a cheque book is 12 dollars. [1]",
+      "refused": false,
+      "retrieved": [
+        "Service charges",
+        "What is the premium for travel insurance?"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q008",
+      "type": "distractor",
+      "answerable": true,
+      "question": "How much is a replacement debit card?",
+      "answer": "The replacement card fee is $10. [1]",
+      "refused": false,
+      "retrieved": [
+        "What are the daily withdrawal limits?",
+        "Service charges"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q009",
+      "type": "paraphrase",
+      "answerable": true,
+      "question": "What do I do right away if my card gets stolen?",
+      "answer": "Freeze the card in the mobile app straight away, then call 0800 555 0199 [1].",
+      "refused": false,
+      "retrieved": [
+        "What should I do if my card is lost or stolen?",
+        "What should I do if my insurance card is lost?"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q010",
+      "type": "paraphrase",
+      "answerable": true,
+      "question": "How long until my money arrives when I send it abroad?",
+      "answer": "According to the provided context, international transfers take 2 to 4 business days.",
+      "refused": false,
+      "retrieved": [
+        "How long do transfers take?",
+        "What should I do if my card is lost or stolen?"
+      ],
+      "facts_ok": true,
+      "faithful": true,
+      "verdict": "SUPPORTED",
+      "faithful_llm3b": true,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q011",
+      "type": "reasoning",
+      "answerable": true,
+      "question": "Can I transfer 40,000 dollars online in one day?",
+      "answer": "No, you cannot transfer $40,000 online in one day. According to Acme Bank's online transfer limits, online transfers are limited to $25,000 per day. [1]",
+      "refused": false,
+      "retrieved": [
+        "What are the transfer limits?",
+        "Can I transfer my policy to another person?"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": false,
+      "quotes_unverified": [
+        "You can transfer $40,000 online in one day."
+      ]
+    },
+    {
+      "id": "q012",
+      "type": "distractor",
+      "answerable": true,
+      "question": "What is the interest rate for the Premium Saver?",
+      "answer": "The interest rate for the Premium Saver is 3.4 percent per year for balances above $10,000 dollars. [1]",
+      "refused": false,
+      "retrieved": [
+        "What is the interest rate on savings accounts?",
+        "Account fees"
+      ],
+      "facts_ok": true,
+      "faithful": true,
+      "verdict": "SUPPORTED",
+      "faithful_llm3b": true,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q013",
+      "type": "pdf",
+      "answerable": true,
+      "question": "Who should a new hire contact with expense questions?",
+      "answer": "According to the provided context, a new hire should contact the Finance team, extension 4300, with expense questions. [2]",
+      "refused": false,
+      "retrieved": [
+        "",
+        "Acme Bank Travel and Expense Policy"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q014",
+      "type": "pdf",
+      "answerable": true,
+      "question": "What happens if a new employee doesn't finish their mandatory training?",
+      "answer": "If a new employee doesn't complete anti-money-laundering and data privacy training within 30 days, it may delay system access.",
+      "refused": false,
+      "retrieved": [
+        "",
+        "Sick Leave"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q015",
+      "type": "pdf",
+      "answerable": true,
+      "question": "Between what times can I start work if I arrange flexible hours?",
+      "answer": "You can agree on a flexible start time between 7:30am and 9:30am with your manager. [1]",
+      "refused": false,
+      "retrieved": [
+        "",
+        "When are the insurance service centres open?"
+      ],
+      "facts_ok": true,
+      "faithful": true,
+      "verdict": "SUPPORTED",
+      "faithful_llm3b": true,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q016",
+      "type": "direct",
+      "answerable": true,
+      "question": "Can I carry over leave to next year?",
+      "answer": "Yes, up to 5 unused days of annual leave can be carried over to the next year. [1]",
+      "refused": false,
+      "retrieved": [
+        "Annual Leave",
+        "Sick Leave"
+      ],
+      "facts_ok": false,
+      "faithful": true,
+      "verdict": "SUPPORTED",
+      "faithful_llm3b": true,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q017",
+      "type": "distractor",
+      "answerable": true,
+      "question": "How many weeks of parental leave does the non-primary caregiver get?",
+      "answer": "Secondary caregivers receive 4 weeks of paid parental leave.",
+      "refused": false,
+      "retrieved": [
+        "Parental Leave",
+        "Leave Policy"
+      ],
+      "facts_ok": true,
+      "faithful": true,
+      "verdict": "SUPPORTED",
+      "faithful_llm3b": true,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q018",
+      "type": "reasoning",
+      "answerable": true,
+      "question": "When can new hires start using their annual leave?",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "retrieved": [
+        "Annual Leave",
+        ""
+      ],
+      "facts_ok": false
+    },
+    {
+      "id": "q019",
+      "type": "negation",
+      "answerable": true,
+      "question": "Is dental insurance included in my benefits?",
+      "answer": "No, dental cover is not included in the company medical insurance plan and is optional, costing $25 per month. [1]",
+      "refused": false,
+      "retrieved": [
+        "Health Benefits",
+        "Can I transfer my policy to another person?"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q020",
+      "type": "paraphrase",
+      "answerable": true,
+      "question": "How long do I have to report a lost laptop?",
+      "answer": "According to the context, you must report a lost or stolen device to the service desk within 2 hours [1].",
+      "refused": false,
+      "retrieved": [
+        "Devices",
+        "Equipment Purchases"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q021",
+      "type": "distractor",
+      "answerable": true,
+      "question": "Can I reuse an old password?",
+      "answer": "No, you cannot reuse the last 5 passwords. [1]",
+      "refused": false,
+      "retrieved": [
+        "Passwords and Authentication",
+        "Password Policy"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q022",
+      "type": "paraphrase",
+      "answerable": true,
+      "question": "How quickly does the security team classify a breach report?",
+      "answer": "The security team will classify the incident within 24 hours. [1]",
+      "refused": false,
+      "retrieved": [
+        "Phishing and Incident Reporting",
+        "Devices"
+      ],
+      "facts_ok": true,
+      "faithful": true,
+      "verdict": "SUPPORTED",
+      "faithful_llm3b": true,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q023",
+      "type": "table",
+      "answerable": true,
+      "question": "What handling rules apply to customer account records?",
+      "answer": "According to the context, customer account records are classified as Confidential. The handling rule for Confidential data is: \"Encrypted, need-to-know access\" [1].",
+      "refused": false,
+      "retrieved": [
+        "Data Classification",
+        "Remote Access"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q024",
+      "type": "reasoning",
+      "answerable": true,
+      "question": "Can I work from a cafe using public Wi-Fi?",
+      "answer": "No, you cannot work from a cafe using public Wi-Fi without the company VPN active. According to the policy, public Wi-Fi may be used only with the VPN active [1].",
+      "refused": false,
+      "retrieved": [
+        "Remote Access",
+        "Guest Wi-Fi"
+      ],
+      "facts_ok": true,
+      "faithful": true,
+      "verdict": "SUPPORTED",
+      "faithful_llm3b": true,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q025",
+      "type": "cross-doc",
+      "answerable": true,
+      "question": "What time does the branch close on Saturday?",
+      "answer": "The branch closes on Saturday at 1pm. [1], [2]",
+      "refused": false,
+      "retrieved": [
+        "What are the branch opening hours?",
+        "Branch Hours"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": false,
+      "quotes_unverified": [
+        "The branch closes on Saturday at 1pm"
+      ]
+    },
+    {
+      "id": "q026",
+      "type": "cross-doc",
+      "answerable": true,
+      "question": "How do I reset my password?",
+      "answer": "To reset your password, open the IT portal and choose Reset Credentials.",
+      "refused": false,
+      "retrieved": [
+        "Password Policy",
+        "Passwords and Authentication"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": false,
+      "quotes_unverified": [
+        "Passwords must be at least 12 characters long and include letters, numbers and a",
+        "Passwords expire every 90 days and the last 5 passwords cannot be reused.",
+        "Multi-factor authentication (MFA) is mandatory for email, the VPN and the core b"
+      ]
+    },
+    {
+      "id": "q027",
+      "type": "cross-doc",
+      "answerable": true,
+      "question": "Which extension do I call if I can't log in on my first day?",
+      "answer": "You should call extension 4100, which is the IT service desk, for assistance with IT problems, including logging in issues. [1]",
+      "refused": false,
+      "retrieved": [
+        "",
+        "Sick Leave"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q028",
+      "type": "negation",
+      "answerable": true,
+      "question": "Are alcoholic drinks covered on a business trip?",
+      "answer": "No, alcoholic drinks are not covered under the Acme Bank Travel and Expense Policy, as stated: \"Alcohol is not reimbursed under any circumstances.\" [1]",
+      "refused": false,
+      "retrieved": [
+        "Meals",
+        "What is the premium for travel insurance?"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q029",
+      "type": "reasoning",
+      "answerable": true,
+      "question": "I submitted my expense claim on the 25th. When do I get paid?",
+      "answer": "According to the Acme Bank Travel and Expense Policy, claims submitted after the 20th are paid the following month. Since you submitted your claim on the 25th, it will be paid the following month.",
+      "refused": false,
+      "retrieved": [
+        "Reimbursement Timeline",
+        "How long does a claim take to pay?"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q030",
+      "type": "direct",
+      "answerable": true,
+      "question": "How much notice do I need to give to take annual leave?",
+      "answer": "You need to request leave through the HR portal at least 14 days in advance.",
+      "refused": false,
+      "retrieved": [
+        "Annual Leave",
+        "Probation"
+      ],
+      "facts_ok": true,
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": true,
+      "quotes_unverified": []
+    },
+    {
+      "id": "q031",
+      "type": "near-miss",
+      "answerable": false,
+      "question": "What is the policy on working from another country for a month?",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "retrieved": [
+        "Probation",
+        "Reimbursement Timeline"
+      ]
+    },
+    {
+      "id": "q032",
+      "type": "near-miss",
+      "answerable": false,
+      "question": "What is the fee for a domestic transfer to another bank?",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "retrieved": [
+        "How long do transfers take?",
+        "What are the transfer limits?"
+      ]
+    },
+    {
+      "id": "q033",
+      "type": "near-miss",
+      "answerable": false,
+      "question": "What is the mortgage interest rate?",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "retrieved": [
+        "What is the interest rate on savings accounts?",
+        "Mileage"
+      ]
+    },
+    {
+      "id": "q034",
+      "type": "near-miss",
+      "answerable": false,
+      "question": "How many extra leave days do I get after 10 years of service?",
+      "answer": "According to the policy, after 2 years of service, unpaid leave of up to 30 days may be granted. Since you have 10 years of service, you have exceeded the 2-year requirement. However, the policy does not specify the number of extra leave days granted after 10 years of service.",
+      "refused": false,
+      "retrieved": [
+        "Bereavement and Unpaid Leave",
+        "Sick Leave"
+      ],
+      "faithful": false,
+      "verdict": "UNSUPPORTED",
+      "faithful_llm3b": false,
+      "faithful_numbers": true,
+      "numbers_missing": [],
+      "faithful_quotes": false,
+      "quotes_unverified": [
+        "the policy does not specify the number of extra leave days granted after 10 year",
+        "you have exceeded the 2-year requirement"
+      ]
+    },
+    {
+      "id": "q035",
+      "type": "near-miss",
+      "answerable": false,
+      "question": "What is the dress code in the office?",
+      "answer": "I don't know based on the provided documents.",
+      "refused": true,
+      "retrieved": [
+        "Access Badges",
+        ""
+      ]
+    },
+    {
+      "id": "q036",
+      "type": "unrelated",
+      "answerable": false,
+      "question": "What is the CEO's salary?",
+      "answer": "I don't know based on the provided documents. The context only discusses procurement and travel expenses, but does not mention salaries.",
+      "refused": true,
+      "retrieved": [
+        "Purchase Order Approval Limits",
+        "Approval Limits"
+      ]
+    }
+  ]
+}

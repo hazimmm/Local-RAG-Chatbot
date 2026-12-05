@@ -103,6 +103,45 @@ Asking the same 3B model whether an answer is faithful did not work. I hand-labe
 
 The LLM judge says almost everything is unfaithful, so its 10/31 faithful score in the raw results files is not meaningful and is kept only for the record. Number grounding is the most trustworthy check. Only 2 of the 31 labeled answers were truly unfaithful, so the "caught" columns are weak evidence.
 
+## Experiments
+
+One setting changed at a time, against the current defaults.
+
+### Chunk size
+
+The chunker cuts at headings first and only cuts again if a section exceeds the limit. Sections in this corpus are tiny (median 31 tokens, largest 200), so lowering the limit from 500 to 200 changes nothing. To test bigger chunks, the experiment also **merges** neighbouring sections of a document up to a target size. Each variant is built in a temporary in-memory index (`eval/chunk_experiment.py`).
+
+With hybrid + reranker; "tokens" is the mean size of the top 4 chunks (main / lexical):
+
+| Variant | Chunks | Main hit@1 / hit@3 / MRR | Lexical hit@1 / hit@3 / MRR | Tokens |
+|---|---|---|---|---|
+| split 30 | 89 | 0.83 / 0.97 / 0.903 | 0.93 / 1.00 / 0.964 | 136 / 120 |
+| split 50 | 58 | 0.90 / 0.97 / 0.942 | 1.00 / 1.00 / 1.000 | 170 / 185 |
+| split 100 | 52 | 0.87 / 1.00 / 0.928 | 1.00 / 1.00 / 1.000 | 191 / 241 |
+| **split 500 (current)** | 50 | 0.90 / 1.00 / 0.944 | 1.00 / 1.00 / 1.000 | 215 / 310 |
+| merge 100 | 23 | 0.83 / 1.00 / 0.911 | 1.00 / 1.00 / 1.000 | 468 / 476 |
+| merge 200 | 12 | 0.83 / 1.00 / 0.906 | 0.79 / 0.93 / 0.875 | 875 / 898 |
+| merge 500 | 10 | 0.83 / 1.00 / 0.911 | 0.79 / 1.00 / 0.881 | 1019 / 1072 |
+
+- **Merging sections hurt ranking** and sent 1.5 to 5 times more text to the model. With vector search alone the drop is larger (lexical MRR 0.782 at the default, 0.600 at merge 200); the reranker hides part of it.
+- **Splitting very small (30) hurt too.**
+- The differences among split 50, 100 and 500 are one or two questions, so the default stays. Splitting the one large PDF section (split 100) helped vector-only lexical MRR (0.782 to 0.893) but not the full pipeline.
+- Overlap was kept at 10% of the limit; it was not tested on its own.
+
+### Top-k (chunks sent to the model)
+
+| | k=2 | **k=4 (current)** | k=6 |
+|---|---|---|---|
+| Main set recall of needed chunks | 0.950 | 1.000 | 1.000 |
+| Mean context tokens (main set) | 124 | 215 | 321 |
+| Correct answers (of 30) | 27 | 27 | 28 |
+| False refusals | 1 | 0 | 0 |
+| Correct refusals (of 6) | 5 | 5 | 5 |
+| Numbers grounded | 30/30 | 29/31 | 31/31 |
+| Quotes verified | 23/30 | 27/31 | 27/31 |
+
+k=4 stays. k=2 refused one question because a needed chunk was missing. k=6 adds no needed chunks, and its one extra correct answer is on a question whose chunks k=4 had already retrieved, so it is likely run-to-run variation. On the unanswerable question about extra leave after 10 years, k=6 stated an entitlement the documents do not give, where k=2 and k=4 said the policy does not specify it (a single example). In these runs k=2 averaged 11 s per question and k=6 22 s, including the judge call.
+
 ## Known limits
 
 - **The 3B model is the bottleneck.** Two golden questions still fail with the right chunk retrieved. A range lookup in a table ("who signs off on 1,500 dollars?", rows "201 to 2,000 / Over 2,000") gets answered with the wrong row. A question with no answer in the documents gets a hedge instead of the exact refusal sentence, so the strict refusal metric marks it wrong. A bigger model is the real fix, but there is no GPU here.
@@ -123,7 +162,7 @@ app/
   api/         main.py, routes_auth.py, routes_admin.py, routes_chat.py
 frontend/      admin_app.py, chat_app.py, api_client.py, styles.py
 eval/          golden sets, run_eval.py, run_gen_eval.py, faithfulness.py,
-               sweep_hybrid.py, rerank_experiment.py, results/
+               sweep_hybrid.py, rerank_experiment.py, chunk_experiment.py, results/
 experiments/   embedding demos, rewrite eval, sample corpus generators
 scripts/       create_user.py, ingest_dir.py, reindex_all.py
 samples/       fictional test corpus and distractors
@@ -167,6 +206,9 @@ python -m eval.rejudge eval/results/gen_new.json eval/results/gen_new_regraded.j
 python -m eval.judge_agreement eval/results/gen_new_regraded.json faithful_numbers
 python -m eval.sweep_hybrid                      # BM25 weight and gate sweep
 python -m eval.rerank_experiment                 # compare rerankers
+python -m eval.chunk_experiment                  # chunk size variants (temporary index)
+python -m eval.run_gen_eval --k 6 --out eval/results/gen_topk6.json            # top-k run
+python -m eval.rejudge eval/results/gen_topk6.json eval/results/gen_topk6_regraded.json 6
 ```
 
 - Unit and API tests use a temporary database and fakes for Ollama and Chroma, so they never touch your data. The retrieval regression test is the exception: it runs the real pipeline against the real index and fails if hit@3, hit@5 or MRR drop below set floors on either question set.
@@ -183,7 +225,8 @@ python -m eval.rerank_experiment                 # compare rerankers
 - [x] Evaluation: golden sets, retrieval metrics, generation metrics, hand-labeled faithfulness, regression test
 - [x] Tests and results write-up
 - [ ] Metadata filters
-- [ ] One-variable experiments on chunk size, overlap, top-k and model size
+- [x] One-variable experiments on chunk size and top-k
+- [ ] One-variable experiments on overlap and model size
 - [ ] Portal screenshots
 - [ ] Docker / compose (optional)
 

@@ -1,7 +1,0 @@
-# Tests, evaluation and the sample-corpus generators.
--r requirements.txt
-pytest==9.2.0
-numpy==2.5.4
-python-docx==1.2.0
-openpyxl==3.1.5
-fpdf2==2.8.9

@@ -2,14 +2,11 @@
 
 Use after changing the chunker. Usage: python -m scripts.reindex_all
 """
-from pathlib import Path
-
+from app.config import KB_DIR
 from app.db import SessionLocal
 from app.ingestion.md_chunker import chunk_markdown
 from app.models import Document
 from app.rag.vectorstore import reindex_document
-
-KB_DIR = Path("data/kb")
 
 with SessionLocal() as db:
     for doc in db.query(Document).filter_by(status="ready").all():

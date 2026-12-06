@@ -1,6 +1,6 @@
 import ollama
 
-from app.rag.generator import CHAT_MODEL
+from app.config import CHAT_MODEL
 
 REWRITE_SYSTEM = """You rewrite a user's latest question so that it can be \
 understood without the conversation.

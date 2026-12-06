@@ -2,7 +2,7 @@ import json
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
@@ -15,9 +15,9 @@ router = APIRouter(tags=["chat"])
 
 
 class ChatRequest(BaseModel):
-    question: str
+    question: str = Field(min_length=1, max_length=2000)
     session_id: str | None = None
-    k: int = 4
+    k: int = Field(default=4, ge=1, le=10)  # chunks sent to the model
 
 
 def sse(payload: dict) -> str:

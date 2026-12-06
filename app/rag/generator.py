@@ -2,10 +2,9 @@ from collections.abc import Iterator
 
 import ollama
 
+from app.config import CHAT_MODEL
 from app.rag.prompt import build_messages
 from app.rag.retriever import retrieve
-
-CHAT_MODEL = "llama3.2:3b"
 
 
 def answer_stream(

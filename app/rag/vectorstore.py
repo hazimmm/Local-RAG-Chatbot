@@ -1,9 +1,10 @@
 import chromadb
 
+from app.config import CHROMA_DIR
 from app.ingestion.md_chunker import Chunk
 from app.rag.embeddings import embed_documents, embed_query
 
-_client = chromadb.PersistentClient(path="data/chroma")
+_client = chromadb.PersistentClient(path=str(CHROMA_DIR))
 _collection = _client.get_or_create_collection(
     name="knowledge_base", metadata={"hnsw:space": "cosine"}
 )

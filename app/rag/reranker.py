@@ -1,8 +1,8 @@
 from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-# Small cross-encoder (80 MB, runs on CPU via onnxruntime). Picked by
-# eval/rerank_experiment.py: same accuracy as the 12-layer and bge-base models,
-# at a fraction of the latency.
+# Small cross-encoder (80 MB, runs on CPU via onnxruntime). Chosen over the
+# 12-layer and bge-base rerankers: same accuracy on our question sets, at a
+# fraction of the latency.
 MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"
 
 _encoder: TextCrossEncoder | None = None

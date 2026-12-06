@@ -57,7 +57,7 @@ class BM25:
         return scores
 
 
-# Switches the experiments flip; the index is rebuilt when they change.
+# Index options; the index is rebuilt when they change.
 CONFIG = {"heading": False, "stopwords": True}
 _index: tuple[tuple, BM25, list[dict]] | None = None
 

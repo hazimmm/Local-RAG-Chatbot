@@ -149,7 +149,7 @@ k=4 stays. k=2 refused one question because a needed chunk was missing. k=6 adds
 - **PDFs have no headings.** markitdown outputs PDFs as plain text, so their chunks have an empty heading path (pinned down in `tests/test_conversion.py`).
 - **Small evaluation sets, no held-out data.** 30 + 14 questions, and settings such as the BM25 gate threshold (4.0), BM25 weight (0.5) and reranker choice were picked by looking at these same questions. Treat the direction of the results as solid and the decimals as rough. The gate threshold depends on corpus size, so re-run `eval/sweep_hybrid.py` if the corpus grows a lot.
 - **Metadata filters** (restrict a search to one document) are not implemented.
-- **Security:** `JWT_SECRET` defaults to a placeholder for local development. Set a real value of at least 32 bytes in the environment before any shared deployment.
+- **Security:** `JWT_SECRET` defaults to a placeholder for local development. With `APP_ENV=production` the API refuses to start unless it is set to a random value of at least 32 bytes (see `.env.example`). There is no HTTPS or rate limiting; put it behind a reverse proxy for shared use.
 
 ## Project structure
 
@@ -165,8 +165,9 @@ eval/          golden sets, run_eval.py, run_gen_eval.py, faithfulness.py,
                sweep_hybrid.py, rerank_experiment.py, chunk_experiment.py, results/
 experiments/   embedding demos, rewrite eval, sample corpus generators
 scripts/       create_user.py, ingest_dir.py, reindex_all.py
+requirements.txt (runtime, pinned), requirements-dev.txt, .env.example
 samples/       fictional test corpus and distractors
-tests/         chunker, auth, conversion, API (fake LLM), retrieval regression
+tests/         chunker, auth, config, conversion, API (fake LLM), retrieval regression
 ```
 
 ## Setup
@@ -176,7 +177,7 @@ Requires Python 3.12 and [Ollama](https://ollama.com).
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt     # runtime + tests/evaluation (requirements.txt is runtime only)
 
 ollama pull llama3.2:3b
 ollama pull nomic-embed-text
@@ -198,7 +199,7 @@ To load a folder of documents without the portal: `python -m scripts.ingest_dir 
 ## Tests and evaluation
 
 ```powershell
-python -m pytest tests -v                        # 51 tests, about 40 s (retrieval test needs Ollama running)
+python -m pytest tests -v                        # 55 tests, about 45 s (retrieval test needs Ollama running)
 python -m eval.run_eval --mode rerank            # retrieval metrics (modes: vector, bm25, hybrid, rerank)
 python -m eval.run_eval --qa eval/qa_lexical.json --mode rerank
 python -m eval.run_gen_eval --out eval/results/gen_new.json   # generation eval (slow on CPU)

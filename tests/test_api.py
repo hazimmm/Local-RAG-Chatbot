@@ -154,3 +154,21 @@ def test_sessions_are_private_to_their_owner(client, fake_llm):
     assert client.get("/sessions", headers=bob).json() == []
     assert client.get(f"/sessions/{session_id}", headers=bob).status_code == 404
     assert chat(client, bob, "hello", session_id).status_code == 404
+
+
+# ---- input limits ----
+
+def test_oversized_upload_is_rejected(client, monkeypatch):
+    from app.api import routes_admin
+    monkeypatch.setattr(routes_admin, "MAX_UPLOAD_BYTES", 10)
+    resp = upload(client, login(client, "root"))
+    assert resp.status_code == 413
+    assert client.get("/admin/documents", headers=login(client, "root")).json() == []
+
+
+def test_chat_rejects_out_of_range_k_and_empty_question(client, fake_llm):
+    headers = login(client, "alice")
+    for body in ({"question": "hi", "k": 0}, {"question": "hi", "k": 1000},
+                 {"question": ""}):
+        assert client.post("/chat", headers=headers, json=body).status_code == 422
+    assert fake_llm["answer"] == []

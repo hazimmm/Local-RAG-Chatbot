@@ -97,12 +97,3 @@ def chunk_markdown(
         for piece in split_long_body(body, max_tokens, overlap):
             chunks.append(Chunk(doc_id, len(chunks), path, piece))
     return chunks
-
-
-if __name__ == "__main__":
-    from app.ingestion.to_markdown import to_markdown
-
-    md = to_markdown("samples/handbook.docx")
-    for c in chunk_markdown(md, "handbook"):
-        print(c.index, " > ".join(c.heading_path), f"({count_tokens(c.text)} tokens)")
-        print(c.text, "\n---")

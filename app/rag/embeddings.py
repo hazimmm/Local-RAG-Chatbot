@@ -1,6 +1,6 @@
 import ollama
 
-EMBED_MODEL = "nomic-embed-text"
+from app.config import EMBED_MODEL
 
 
 def embed_documents(texts: list[str]) -> list[list[float]]:

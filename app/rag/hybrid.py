@@ -2,7 +2,7 @@ from app.rag.bm25 import bm25_search
 from app.rag.vectorstore import search
 
 RRF_K = 60  # damping constant from the original RRF paper
-BM25_WEIGHT = 0.5  # picked by eval/sweep_hybrid.py
+BM25_WEIGHT = 0.5  # tuned on a small question set; re-tune if the corpus changes a lot
 MIN_BM25_SCORE = 4.0  # below this top score, BM25 is treated as noise
 
 

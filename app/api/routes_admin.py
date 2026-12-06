@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from app.auth import require_admin
-from app.config import KB_DIR, MIN_MARKDOWN_CHARS, RAW_DIR
+from app.config import KB_DIR, MAX_UPLOAD_BYTES, MIN_MARKDOWN_CHARS, RAW_DIR
 from app.db import get_db
 from app.ingestion.md_chunker import chunk_markdown
 from app.ingestion.to_markdown import to_markdown
@@ -36,7 +36,11 @@ def remove_files(doc_id: str) -> None:
 
 @router.post("/documents")
 def upload_document(file: UploadFile, db: Session = Depends(get_db)):
-    data = file.file.read()
+    data = file.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            413, f"File is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB"
+        )
     filename = Path(file.filename or "unnamed").name
     digest = hashlib.sha256(data).hexdigest()
 
